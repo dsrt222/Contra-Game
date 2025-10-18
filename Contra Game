@@ -1,0 +1,91 @@
+import pygame
+import sys
+
+# Initialize Pygame
+pygame.init()
+
+# Screen dimensions
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption("Simple Mario")
+
+# Colors
+WHITE = (255, 255, 255)
+BLUE = (0, 0, 255)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+
+# Player properties
+player_width = 30
+player_height = 50
+player_x = 50
+player_y = SCREEN_HEIGHT - player_height - 50 # Start above ground
+player_speed = 5
+jump_strength = -15
+gravity = 0.8
+y_velocity = 0
+on_ground = False
+
+# Platform properties
+platform_height = 20
+platform_width = 150
+platform_x = 200
+platform_y = SCREEN_HEIGHT - platform_height - 100
+
+# Game loop
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and on_ground:
+                y_velocity = jump_strength
+                on_ground = False
+
+    # Player movement
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        player_x -= player_speed
+    if keys[pygame.K_RIGHT]:
+        player_x += player_speed
+
+    # Apply gravity
+    y_velocity += gravity
+    player_y += y_velocity
+
+    # Ground collision
+    if player_y >= SCREEN_HEIGHT - player_height:
+        player_y = SCREEN_HEIGHT - player_height
+        y_velocity = 0
+        on_ground = True
+
+    # Platform collision
+    player_rect = pygame.Rect(player_x, player_y, player_width, player_height)
+    platform_rect = pygame.Rect(platform_x, platform_y, platform_width, platform_height)
+
+    if player_rect.colliderect(platform_rect) and y_velocity > 0:
+        # If falling and hitting the top of the platform
+        if player_y + player_height - y_velocity <= platform_y:
+            player_y = platform_y - player_height
+            y_velocity = 0
+            on_ground = True
+
+    # Keep player within screen bounds
+    if player_x < 0:
+        player_x = 0
+    if player_x > SCREEN_WIDTH - player_width:
+        player_x = SCREEN_WIDTH - player_width
+
+    # Drawing
+    screen.fill(BLUE)  # Sky background
+    pygame.draw.rect(screen, GREEN, (0, SCREEN_HEIGHT - 50, SCREEN_WIDTH, 50))  # Ground
+    pygame.draw.rect(screen, RED, (platform_x, platform_y, platform_width, platform_height)) # Platform
+    pygame.draw.rect(screen, WHITE, (player_x, player_y, player_width, player_height))  # Player
+
+    pygame.display.flip()
+
+# Quit Pygame
+pygame.quit()
+sys.exit()
